@@ -1,0 +1,80 @@
+# AX Docs - DB + backend + frontend
+# 이 폴더에서 `docker compose up --build` 로 실행한다.
+# 값은 같은 폴더의 .env 로 주입된다 (.env.example 참고).
+#
+# 레이아웃:
+#   ax-document-platform/
+#   ├── backend/    (FastAPI)   ← backend/.env 필요
+#   ├── frontend/   (Next.js)
+#   ├── storage/    (업로드 파일, 자동 생성)
+#   ├── models/     (임베딩 모델 가중치 캐시, 자동 생성)
+#   ├── .env        (.env.example 복사)
+#   └── docker-compose.yml  (이 파일)
+
+# 프로젝트 이름을 명시해 컨테이너/볼륨 이름을 고정한다.
+name: ax-docs
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    # 기동 전에 alembic 마이그레이션을 적용한다(이미 최신이면 아무 일도 안 함).
+    # 개발용: --reload 로 app/ 변경 시 자동 재로드. 운영에서는 --reload 를 뺀다.
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    # 앱 시크릿(JWT/Google OAuth/OpenAI 등)은 backend/.env 에서 읽는다.
+    env_file:
+      - ./backend/.env
+    environment:
+      # env_file 보다 우선 — 컨테이너는 항상 db 서비스로 접속한다.
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      STORAGE_ROOT: /data/storage
+      EMBEDDING_CACHE_DIR: /data/models
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - ./backend/app:/app/app
+      # Dockerfile 이 app/ 만 이미지에 넣으므로 alembic 은 마운트해서 쓴다.
+      - ./backend/alembic:/app/alembic
+      - ./backend/alembic.ini:/app/alembic.ini
+      - ./storage:/data/storage
+      - ./models:/data/models
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    environment:
+      NEXT_PUBLIC_AUTH_ENABLED: ${NEXT_PUBLIC_AUTH_ENABLED:-false}
+      # 비워두면 브라우저가 접속한 호스트의 :8000 으로 자동 접속한다.
+      # 다른 호스트/포트로 노출한다면 (예: http://192.168.0.10:8000) 지정한다.
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    volumes:
+      - ./frontend:/app
+      # 호스트(Windows)의 node_modules / .next 가 컨테이너 것을 덮지 않도록 분리
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      - backend
+
+volumes:
+  db_data:

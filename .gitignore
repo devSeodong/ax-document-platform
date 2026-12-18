@@ -1,0 +1,15 @@
+# secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# runtime data (docker volumes bind-mounted)
+/storage/
+/models/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
