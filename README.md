@@ -16,6 +16,29 @@
 
 ---
 
+## 화면
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/dashboard.png" alt="대시보드" /><br /><sub><b>대시보드</b> — 문서 처리 현황과 파이프라인</sub></td>
+    <td width="50%"><img src="docs/screenshots/project.png" alt="프로젝트·폴더" /><br /><sub><b>프로젝트·폴더</b> — 폴더별 문서와 처리 상태</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/rag.png" alt="RAG 챗봇" /><br /><sub><b>RAG 챗봇</b> — 출처와 신뢰도를 함께 표시</sub></td>
+    <td width="50%"><img src="docs/screenshots/document.png" alt="문서 오타 검증" /><br /><sub><b>문서 오타 검증</b> — 문서의 오류를 찾아 승인·반려</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/proofread.png" alt="맞춤법 검사기" /><br /><sub><b>맞춤법 검사기</b> — 입력한 글을 바로 교정</sub></td>
+    <td width="50%"><img src="docs/screenshots/quiz-bank.png" alt="문제은행" /><br /><sub><b>문제은행</b> — 문서에서 AI로 생성한 문제</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/quiz-result.png" alt="퀴즈 결과" /><br /><sub><b>퀴즈 결과</b> — 점수, 난이도·분야별 정답률, 오답노트</sub></td>
+    <td width="50%"><img src="docs/screenshots/ai-ops.png" alt="AI 운영" /><br /><sub><b>AI 운영</b> — 토큰 사용량과 비용 집계</sub></td>
+  </tr>
+</table>
+
+> 화면의 문서와 데이터는 모두 직접 만든 가상의 샘플입니다.
+
 ## 주요 기능
 
 | 기능 | 설명 |

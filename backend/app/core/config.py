@@ -6,8 +6,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
-    app_name: str = "AX Module Project API"
-    app_description: str = "AX Module Project 백엔드 API"
+    app_name: str = "AX Docs API"
+    app_description: str = "AX Docs 백엔드 API"
     app_version: str = "0.1.0"
     api_prefix: str = "/api/v1"
 

@@ -34,7 +34,7 @@ export default function LoginPage() {
             AX
           </span>
           <div className="text-center">
-            <h1 className="text-xl font-semibold tracking-tight text-ink">AX Module Project</h1>
+            <h1 className="text-xl font-semibold tracking-tight text-ink">AX Docs</h1>
             <p className="mt-1 text-sm text-ink-muted">계속하려면 로그인하세요.</p>
           </div>
         </div>
